@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Сравнение сахара, сахарозаменителей и сиропа топинамбура</title>
+    
+    <!-- Подключение шрифтов -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome для иконок -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- GSAP для анимаций -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    
+    <style>
+        :root {
+            --honey: #D4A373;
+            --cream: #FAEDCD;
+            --chocolate: #6B4F4B;
+            --green-accent: #CCD5AE;
+            --dark: #3D405B;
+            --light-bg: #FEFAE0;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, var(--light-bg) 0%, var(--cream) 100%);
+            color: var(--dark);
+            overflow-x: hidden;
+        }
+        
+        /* Геройский заголовок с анимацией */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            background: linear-gradient(135deg, var(--chocolate) 0%, var(--honey) 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: pulse 4s ease-in-out infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.3; }
+            50% { transform: scale(1.1); opacity: 0.6; }
+        }
+        
+        .hero h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2.5rem, 8vw, 5rem);
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        
+        .hero-subtitle {
+            color: var(--cream);
+            font-size: 1.3rem;
+            margin-top: 1rem;
+            opacity: 0;
+            font-weight: 300;
+        }
+        
+        /* Карточки сравнения */
+        .comparison-section {
+            padding: 4rem 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .cards-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+        
+        .flip-card {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            border: 2px solid transparent;
+        }
+        
+        .flip-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.6s;
+            transform: skewX(-20deg);
+        }
+        
+        .flip-card:hover::before {
+            left: 100%;
+        }
+        
+        .flip-card:hover {
+            transform: translateY(-10px) rotateX(5deg);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            border-color: var(--honey);
+        }
+        
+        .card-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            transition: transform 0.3s;
+        }
+        
+        .flip-card:hover .card-icon {
+            transform: scale(1.2) rotate(10deg);
+        }
+        
+        .sugar-card .card-icon { color: var(--chocolate); }
+        .sweetener-card .card-icon { color: var(--green-accent); }
+        .chicory-card .card-icon { color: var(--honey); }
+        
+        .card-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+            color: var(--dark);
+        }
+        
+        .card-front {
+            text-align: center;
+        }
+        
+        .card-back {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--dark);
+            color: white;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.3s;
+            border-radius: 20px;
+        }
+        
+        .flip-card:hover .card-back {
+            opacity: 1;
+        }
+        
+        .flip-card:hover .card-front {
+            opacity: 0;
+        }
+        
+        .quick-facts {
+            list-style: none;
+            text-align: left;
+            font-size: 0.9rem;
+            line-height: 1.8;
+        }
+        
+        .quick-facts li {
+            margin-bottom: 0.5rem;
+            padding-left: 1.5rem;
+            position: relative;
+        }
+        
+        .quick-facts li::before {
+            content: '•';
+            color: var(--honey);
+            position: absolute;
+            left: 0;
+            font-weight: bold;
+        }
+        
+        /* Таблица сравнения */
+        .table-section {
+            padding: 4rem 2rem;
+            background: white;
+            margin: 2rem auto;
+            max-width: 1000px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            overflow: hidden;
+        }
+        
+        .comparison-table th {
+            background: var(--chocolate);
+            color: white;
+            padding: 1.2rem;
+            font-family: 'Playfair Display', serif;
+            font-weight: 600;
+        }
+        
+        .comparison-table td {
+            padding: 1rem;
+            text-align: center;
+            border-bottom: 1px solid var(--cream);
+        }
+        
+        .comparison-table tr:hover {
+            background: var(--light-bg);
+        }
+        
+        .gi-low { color: var(--green-accent); font-weight: 600; }
+        .gi-high { color: var(--chocolate); font-weight: 600; }
+        .cal-low { color: var(--green-accent); }
+        .cal-high { color: var(--chocolate); }
+        
+        /* Блок с квизом */
+        .quiz-section {
+            padding: 4rem 2rem;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .quiz-container {
+            background: white;
+            padding: 3rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        .quiz-question {
+            font-size: 1.2rem;
+            margin-bottom: 1.5rem;
+            font-weight: 500;
+            display: none;
+        }
+        
+        .quiz-question.active {
+            display: block;
+            animation: slideIn 0.5s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+ to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        .quiz-options {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .quiz-btn {
+            padding: 1rem 2rem;
+            border: 2px solid var(--honey);
+            background: transparent;
+            color: var(--dark);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+        }
+        
+        .quiz-btn:hover {
+            background: var(--honey);
+            color: white;
+            transform: translateX(5px);
+        }
+        
+        .quiz-result {
+            padding: 2rem;
+            border-radius: 15px;
+            margin-top: 1rem;
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .recommendation {
+            background: linear-gradient(135deg, var(--green-accent) 0%, var(--honey) 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 15px;
+            margin-top: 2rem;
+        }
+        
+        .recommendation h3 {
+            font-family: 'Playfair Display', serif;
+            margin-bottom: 1rem;
+        }
+        
+        /* Инфографика */
+        .infographic-section {
+            padding: 4rem 2rem;
+            background: var(--cream);
+        }
+        
+        .infographic-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            align-items: start;
+        }
+        
+        .info-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+        
+        .info-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .info-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 1rem;
+            background: var(--light-bg);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: var(--chocolate);
+        }
+        
+        .info-arrow {
+            font-size: 2rem;
+            color: var(--honey);
+            margin: 1rem 0;
+            opacity: 0.6;
+        }
+        
+        /* Источники */
+        .sources-section {
+            padding: 3rem 2rem;
+            background: var(--dark);
+            color: white;
+            text-align: center;
+        }
+        
+        .sources-list {
+            list-style: none;
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+            margin-top: 1rem;
+        }
+        
+        .sources-list a {
+            color: var(--honey);
+            text-decoration: none;
+            border-bottom: 1px solid transparent;
+            transition: border-color 0.3s;
+        }
+        
+        .sources-list a:hover {
+            border-bottom-color: var(--honey);
+        }
+        
+        /* Прогресс-бар */
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--honey), var(--chocolate));
+            width: 0%;
+            z-index: 1000;
+            transition: width 0.3s;
+        }
+        
+        /* Кнопка поделиться */
+        .share-btn {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            padding: 1rem 2rem;
+            background: var(--chocolate);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+            transition: all 0.3s;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .share-btn:hover {
+            background: var(--honey);
+            transform: scale(1.1);
+        }
+        
+        /* Мобильная адаптивность */
+        @media (max-width: 768px) {
+            .cards-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .comparison-table {
+                font-size: 0.9rem;
+            }
+            
+            .comparison-table th,
+            .comparison-table td {
+                padding: 0.8rem;
+            }
+            
+            .infographic-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .quiz-options {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        /* Utility классы */
+        .text-center { text-align: center; }
+        .mb-2 { margin-bottom: 2rem; }
+        .mt-2 { margin-top: 2rem; }
+        
+        h2.section-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            text-align: center;
+            margin-bottom: 2rem;
+            color: var(--chocolate);
+        }
+    </style>
+</head>
+<body>
+    <!-- Прогресс-бар чтения -->
+    <div class="progress-bar" id="progressBar"></div>
+    
+    <!-- Геройский заголовок -->
+    <section class="hero">
+        <h1>Сравнение сахара, сахарозаменителей и сиропа топинамбура</h1>
+        <p class="hero-subtitle">Влияние на организм: научный анализ</p>
+    </section>
+    
+    <!-- Карточки сравнения -->
+    <section class="comparison-section">
+        <h2 class="section-title">Выберите свой подсластитель</h2>
+        
+        <div class="cards-container">
+            <!-- Карточка Сахара -->
+            <div class="flip-card sugar-card" data-aos="fade-up">
+                <div class="card-front">
+                    <i class="fas fa-cube card-icon"></i>
+                    <h3 class="card-title">Сахар (Сахароза)</h3>
+                    <ul class="quick-facts">
+                        <li>ГИ: 65 (высокий)</li>
+                        <li>400 ккал/100г</li>
+                        <li>Быстрый скачок глюкозы</li>
+                        <li>Инсулин → жироотложение</li>
+                        <li>Разрушает зубы</li>
+                        <li>Старит кожу (гликирование коллагена)</li>
+                    </ul>
+                </div>
+                <div class="card-back">
+                    <h3>⚠️ Минусы</h3>
+                    <ul class="quick-facts">
+                        <li>Высокая калорийность</li>
+                        <li>Пустые калории</li>
+                        <li>Зависимость от сладкого</li>
+                        <li>Риск диабета 2 типа</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- Карточка Сахарозаменители -->
+            <div class="flip-card sweetener-card" data-aos="fade-up" data-aos-delay="100">
+                <div class="card-front">
+                    <i class="fas fa-leaf card-icon"></i>
+                    <h3 class="card-title">Сахарозаменители</h3>
+                    <ul class="quick-facts">
+                        <li>ГИ: 0 (стевия, эритрит)</li>
+                        <li>0-24 ккал/100г</li>
+                        <li>Не влияют на инсулин</li>
+                        <li>Стевия — горькое послевкусие</li>
+                        <li>Эритрит — метеоризм</li>
+                    </ul>
+                </div>
+                <div class="card-back">
+                    <h3>⚠️ Осторожно</h3>
+                    <ul class="quick-facts">
+                        <li>Аспартам — споры о безопасности</li>
+                        <li>Нарушение микробиома</li>
+                        <li>Психология: сохраняют "сладкое привыкание"</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- Карточка Сироп Топинамбура -->
+            <div class="flip-card chicory-card" data-aos="fade-up" data-aos-delay="200">
+                <div class="card-front">
+                    <i class="fas fa-seedling card-icon"></i>
+                    <h3 class="card-title">Сироп Топинамбура</h3>
+                    <ul class="quick-facts">
+                        <li>ГИ: 40 (низкий)</li>
+                        <li>240 ккал/100г</li>
+                        <li>Инулин (пребиотик)</li>
+                        <li>Питает микробиом</li>
+                        <li>Минералы (Fe, K)</li>
+                        <li>Витамины группы В</li>
+                    </ul>
+                </div>
+                <div class="card-back">
+                    <h3>✅ Плюсы</h3>
+                    <ul class="quick-facts">
+                        <li>Медленное усвоение</li>
+                        <li>Сытость надолго</li>
+                        <li>Поддержка печени</li>
+                        <li>Недостаток: цена</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Таблица сравнения -->
+    <section class="table-section" data-aos="fade-up">
+        <h2 class="section-title">Детальное сравнение</h2>
+        
+        <table class="comparison-table">
+            <thead>
+                <tr>
+                    <th>Параметр</th>
+                    <th>Сахар</th>
+                    <th>Стевия</th>
+                    <th>Эритрит</th>
+                    <th>Аспартам</th>
+                    <th>Топинамбур</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Гликемический индекс</strong></td>
+                    <td class="gi-high">65</td>
+                    <td class="gi-low">0</td>
+                    <td class="gi-low">0</td>
+                    <td class="gi-low">0</td>
+                    <td class="gi-low">40</td>
+                </tr>
+                <tr>
+                    <td><strong>Калорийность</strong></td>
+                    <td class="cal-high">400 ккал/100г</td>
+                    <td class="cal-low">0-20</td>
+                    <td class="cal-low">0-24</td>
+                    <td class="cal-low">4</td>
+                    <td class="cal-low">240</td>
+                </tr>
+                <tr>
+                    <td><strong>Влияние на инсулин</strong></td>
+                    <td class="gi-high">Высокое</td>
+                    <td class="gi-low">Нет</td>
+                    <td class="gi-low">Нет</td>
+                    <td class="gi-low">Нет/Спорное</td>
+                    <td class="gi-low">Низкое</td>
+                </tr>
+                <tr>
+                    <td><strong>Вкус</strong></td>
+                    <td>Нейтральный, сладкий</td>
+                    <td>Горькое послевкусие</td>
+                    <td>Охлаждающий эффект</td>
+                    <td>Металлический</td>
+                    <td>Карамельный, травянистый</td>
+                </tr>
+                <tr>
+                    <td><strong>Цена</strong></td>
+                    <td>$$</td>
+                    <td>$$$</td>
+                    <td>$$</td>
+                    <td>$</td>
+                    <td>$$$$</td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+    
+    <!-- Квиз -->
+    <section class="quiz-section" data-aos="fade-up">
+        <h2 class="section-title">Что выбрать? Пройдите тест</h2>
+        
+        <div class="quiz-container">
+            <div id="quizContent">
+                <div class="quiz-question active" data-question="0">
+                    <p>1. У вас есть диабет или преддиабет?</p>
+                    <div class="quiz-options">
+                        <button class="quiz-btn" onclick="nextQuestion(1)">Да</button>
+                        <button class="quiz-btn" onclick="NextQuestion(0)">Нет</button>
+                    </div>
+                </div>
+                
+                <div class="quiz-question" data-question="1">
+                    <p>2. Ваша цель — снижение веса?</p>
+                    <div class="quiz-options">
+                        <button class="quiz-btn" onclick="NextQuestion(1)">Да</button>
+                        <button class="quiz-btn" onclick="NextQuestion(0)">Нет</button>
+                    </div>
+                </div>
+                
+                <div class="quiz-question" data-question="2">
+                    <p>3. Важно ли для вас поддержание микробиома?</p>
+                    <div class="quiz-options">
+                        <button class="quiz-btn" onclick="ShowResult('chicory')">Да, очень!</button>
+                        <button class="quiz-btn" onclick="NextQuestion(0)">Не особо</button>
+                    </div>
+                </div>
+                
+                <div class="quiz-question" data-question="3">
+                    <p>4. Вы ищете натуральный продукт?</p>
+                    <div class="quiz-options">
+                        <button class="quiz-btn" onclick="ShowResult('chicory')">Да</button>
+                        <button class="quiz-btn" onclick="ShowResult('stevia')">Нет, подойдёт и заменитель</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="quizResult" class="quiz-result"></div>
+        </div>
+    </section>
+    
+    <!-- Инфографика -->
+    <section class="infographic-section">
+        <h2 class="section-title">Влияние на организм</h2>
+        
+        <div class="infographic-container">
+            <div class="info-card" data-aos="zoom-in">
+                <div class="info-icon"><i class="fas fa-cube"></i></div>
+                <h3>Сахар</h3>
+                <p>Быстро всасывается → резкий скачок глюкозы → высокий инсулин → жироотложение и гликирование коллагена (старение кожи)</p>
+                <div class="info-arrow">↓</div>
+                <p><strong>Результат:</strong> Энергия быстрая, но кратковременная. Ускоренное старение.</p>
+            </div>
+            
+            <div class="info-card" data-aos="zoom-in" data-aos-delay="100">
+                <div class="info-icon"><i class="fas fa-flask"></i></div>
+                <h3>Искусственные заменители</h3>
+                <p>Не усваиваются/мало усваиваются → нет калорий, но нарушают микробиом кишечника и могут вызывать метаболический дисбаланс</p>
+                <div class="info-arrow">↓</div>
+                <p><strong>Результат:</strong> Не ясная польза для здоровья. Возможен вред при длительном употреблении.</p>
+            </div>
+            
+            <div class="info-card" data-aos="zoom-in" data-aos-delay="200">
+                <div class="info-icon"><i class="fas fa-seedling"></i></div>
+                <h3>Топинамбур</h3>
+                <p>Инулин (пребиотик) → медленное усвоение → стабильная глюкоза → низкий инсулин. Питает бифидобактерии.</p>
+                <div class="info-arrow">↓</div>
+                <p><strong>Результат:</strong> Стабильная энергия, сытость, поддержка здорового микробиома.</p>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Источники -->
+    <section class="sources-section">
+        <h3>Источники исследований</h3>
+        <ul class="sources-list">
+            <li><a href="https://www.verywellfit.com" target="_blank">Verywell Fit</a></li>
+            <li><a href="https://glycemic-index.net" target="_blank">Glycemic Index Database</a></li>
+            <li><a href="https://pmc.ncbi.nlm.nih.gov" target="_blank">PubMed Central</a></li>
+            <li><a href="https://www.fda.gov" target="_blank">FDA.gov</a></li>
+            <li><a href="https://www.webmd.com" target="_blank">WebMD</a></li>
+        </ul>
+        <p style="margin-top: 2rem; font-size: 0.9rem; opacity: 0.8;">
+            <i class="fas fa-info-circle"></i> Информация основана на научных исследованиях и данных FDA, EFSA, NIH
+        </p>
+    </section>
+    
+    <!-- Кнопка поделиться -->
+    <button class="share-btn" onclick="ShareResult()">
+        <i class="fas fa-share-alt"></i>
+        <span>Поделиться</span>
+    </button>
+    
+    <script>
+        // Инициализация GSAP и ScrollTrigger
+        gsap.registerPlugin(ScrollTrigger);
+        
+        // Анимация заголовка
+        gsap.to('.hero h1', {
+            opacity: 1,
+            y: 0,
+            duration: 1.5,
+            ease: 'power3.out',
+            delay: 0.3
+        });
+        
+        gsap.to('.hero-subtitle', {
+            opacity: 1,
+            duration: 1.5,
+            ease: 'power3.out',
+            delay: 0.8
+        });
+        
+        // Анимация карточек при скролле
+        gsap.utils.toArray('.flip-card').forEach((card, i) => {
+            gsap.from(card, {
+                scrollTrigger: {
+                    trigger: card,
+                    start: 'top 85%',
+                    toggleActions: 'play none none reverse'
+                },
+                opacity: 0,
+                y: 50,
+                duration: 0.8,
+                delay: i * 0.2,
+                ease: 'back.out(1.7)'
+            });
+        });
+        
+        // Анимация таблицы
+        gsap.from('.table-section', {
+            scrollTrigger: {
+                trigger: '.table-section',
+                start: 'top 80%',
+                toggleActions: 'play none none reverse'
+            },
+            opacity: 0,
+            scale: 0.9,
+            duration: 1,
+            ease: 'power2.out'
+        });
+        
+        // Прогресс-бар чтения
+        window.addEventListener('scroll', () => {
+            const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrolled = (winScroll / height) * 100;
+            document.getElementById('progressBar').style.width = scrolled + '%';
+        });
+        
+        // Логика квиза
+        let currentQuestion = 0;
+        const totalQuestions = 4;
+        
+        function NextQuestion(choice) {
+            // Скрываем текущий вопрос
+            document.querySelectorAll('.quiz-question')[currentQuestion].classList.remove('active');
+            
+            currentQuestion++;
+            
+            if (currentQuestion < totalQuestions) {
+                // Показываем следующий вопрос
+                document.querySelectorAll('.quiz-question')[currentQuestion].classList.add('active');
+            } else {
+                // Показываем результат на основе последнего выбора
+                ShowResult(choice === 1 ? 'stevia' : 'chicory');
+            }
+        }
+        
+        function ShowResult(type) {
+            const resultDiv = document.getElementById('quizResult');
+            let html = '';
+            
+            if (type === 'chicory') {
+                html = `
+                    <div class="recommendation">
+                        <h3><i class="fas fa-star"></i> Рекомендация: Сироп Топинамбура</h3>
+                        <p>Лучший выбор для вашего здоровья! Низкий гИ (40), богат инулином (пребиотик), поддерживает микробиом, медленное усвоение без скачков инсулина.</p>
+                        <p><strong>Почему:</strong> Питает полезные бактерии → лучшее пищеварение → стабильная энергия.</p>
+                    </div>
+                `;
+            } else {
+                html = `
+                    <div class="recommendation" style="background: linear-gradient(135deg, #6B4F4B 0%, #D4A373 100%);">
+                        <h3><i class="fas fa-check-circle"></i> Рекомендация: Стевия/Эритрит</h3>
+                        <p>Хороший выбор для диабетиков и снижения веса. Нулевой ГИ и калорийность, не влияет на сахар в крови.</p>
+                        <p><strong>Внимание:</strong> Возможны пищеварительные проблемы у чувствительных людей.</p>
+                    </div>
+                `;
+            }
+            
+            resultDiv.innerHTML = html;
+            resultDiv.style.display = 'block';
+            
+            // Плавная прокрутка к результату
+            resultDiv.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        
+        // Функция поделиться
+        function ShareResult() {
+            const text = "Узнайте, какой подсластитель лучше для здоровья! Сравнение сахара, сахарозаменителей и сиропа топинамбура. Подробнее на сайте.";
+            
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Сравнение подсластителей',
+                    text: text,
+                    url: window.location.href
+                }).catch(err => {
+                    console.log('Ошибка:', err);
+                });
+            } else {
+                // Копируем в буфер обмена
+                navigator.clipboard.writeText(text).then(() => {
+                    alert('Ссылка скопирована в буфер обмена!');
+                }).catch(err => {
+                    console.error('Ошибка копирования:', err);
+                });
+            }
+        }
+        
+        // Анимация инфографики при скролле
+        gsap.utils.toArray('.info-card').forEach((card, i) => {
+            gsap.from(card, {
+                scrollTrigger: {
+                    trigger: card,
+                    start: 'top 85%',
+                    toggleActions: 'play none none reverse'
+                },
+                opacity: 0,
+                y: 30,
+                duration: 0.8,
+                delay: i * 0.15,
+                ease: 'power2.out'
+            });
+        });
+    </script>
+</body>
+</html>
